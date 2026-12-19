@@ -1,172 +1,256 @@
 <div align="center">
 
-# ⚡ CYBER // LOG ANALYZER ⚡
+# ⚡ LOG ANALYZER ⚡
 
-### Turn raw security telemetry into an actionable incident story.
+<a href="https://git.io/typing-svg"><img src="https://readme-typing-svg.demolab.com?font=JetBrains+Mono&weight=600&size=20&pause=1200&color=19FF8C&center=true&vCenter=true&width=720&lines=Self-hosted+SOC%2FSIEM+in+one+Python+command;Wazuh+%7C+QRadar+%7C+Elastic+%7C+Sentinel+ingest;128+ATT%26CK-tagged+rules+%2B+kill-chain+correlation;Four+themes.+Zero+build+step.+Zero+alert+loss." alt="Typing animation" /></a>
 
-**A defensive security operations platform for log intelligence, threat detection, MITRE ATT&CK mapping, and forensic reporting.**
+<br/>
 
-[![Python](https://img.shields.io/badge/Python-3.10%2B-00e5ff?style=for-the-badge&logo=python&logoColor=white)](https://www.python.org/)
-[![Flask](https://img.shields.io/badge/Flask-3.0-ff1744?style=for-the-badge&logo=flask&logoColor=white)](https://flask.palletsprojects.com/)
-[![SQLite](https://img.shields.io/badge/SQLite-Local%20First-00c853?style=for-the-badge&logo=sqlite&logoColor=white)](https://www.sqlite.org/)
-[![MITRE ATT&CK](https://img.shields.io/badge/MITRE-ATT%26CK-7c4dff?style=for-the-badge)](https://attack.mitre.org/)
+![Python](https://img.shields.io/badge/Python-3.10+-3776AB?style=for-the-badge&logo=python&logoColor=white)
+![Flask](https://img.shields.io/badge/Flask-3.x-000000?style=for-the-badge&logo=flask&logoColor=white)
+![SQLite](https://img.shields.io/badge/SQLite-Local--first-003B57?style=for-the-badge&logo=sqlite&logoColor=white)
+![Bootstrap](https://img.shields.io/badge/Bootstrap-5-7952B3?style=for-the-badge&logo=bootstrap&logoColor=white)
+![Plotly](https://img.shields.io/badge/Plotly-Charts-3F4F75?style=for-the-badge&logo=plotly&logoColor=white)
+![Chart.js](https://img.shields.io/badge/Chart.js-Charts-FF6384?style=for-the-badge&logo=chartdotjs&logoColor=white)
+![jQuery](https://img.shields.io/badge/jQuery-3.6-0769AD?style=for-the-badge&logo=jquery&logoColor=white)
+![Font Awesome](https://img.shields.io/badge/Font_Awesome-6-528DD7?style=for-the-badge&logo=fontawesome&logoColor=white)
+![MITRE ATT&CK](https://img.shields.io/badge/MITRE-ATT%26CK-E4002B?style=for-the-badge)
 
-<br />
-
-`COLLECT` → `CORRELATE` → `DETECT` → `INVESTIGATE` → `RESPOND`
+**🔍 Collect &nbsp;→&nbsp; 🧹 Normalize &nbsp;→&nbsp; 🎯 Detect &nbsp;→&nbsp; 🔗 Correlate &nbsp;→&nbsp; 📄 Report**
 
 </div>
 
----
+<img src="https://capsule-render.vercel.app/api?type=rect&color=gradient&customColorList=0,2,2,5,30&height=3&section=header" width="100%" alt="" />
+
+## 📖 About the Project
+
+**Log Analyzer** is a self-hosted web platform that turns raw security logs into scored alerts and
+correlated incidents, each tagged with **MITRE ATT&CK** tactics, techniques and **Cyber Kill Chain** stages.
+You start it with `python Log_Analyzer.py`. It stores everything in one SQLite file and needs no
+database server, no message queue and no front-end build.
+
+| Layer | What the repo actually uses |
+| --- | --- |
+| **Backend** | Python 3.10+, Flask 3, Werkzeug (PBKDF2 password hashing) |
+| **Storage** | SQLite (`logs.db`), parameterized queries only |
+| **Ingest** | `watchdog` folder tailing, file upload, authenticated SIEM push API |
+| **Reports** | `reportlab` PDF threat reports |
+| **Frontend** | Server-rendered Jinja templates (`web/templates.py`), Bootstrap 5, Font Awesome, jQuery, Plotly, Chart.js, all from CDNs |
+| **Rules and data** | JSON playbook packs and runbooks in `data/`, ATT&CK map in `data/mitre/` |
+| **Config** | Environment variables or a `.env` file (`core/config.py`) |
+| **Tests** | 26 unit tests (`tests/`) with `unittest` |
+
+<img src="https://capsule-render.vercel.app/api?type=rect&color=gradient&customColorList=0,2,2,5,30&height=3&section=header" width="100%" alt="" />
+
+## 🎯 Purpose
+
+> *"We have 2 million log lines and one analyst."* 😅
+
+| | |
+| --- | --- |
+| **Problem** | Security logs arrive in a dozen formats, alerts are noisy, and analysts lose time reading lines instead of reading incidents. Commercial SIEMs are heavy, costly or need a network connection. |
+| **Why it was built** | A portable, inspectable log-analysis tool for isolated or small environments (built for the SIH hackathon setting) that still speaks ATT&CK and the kill chain. |
+| **Who it is for** | SOC analysts, blue teams, students and researchers, and small teams who need triage and reporting without standing up a full SIEM. |
+
+<img src="https://capsule-render.vercel.app/api?type=rect&color=gradient&customColorList=0,2,2,5,30&height=3&section=header" width="100%" alt="" />
+
+## 🌟 What Makes It Unique
 
 > [!IMPORTANT]
-> This project is intended for authorized defensive security monitoring, log review, and incident investigation only. Use it responsibly and in accordance with your organization's policies and applicable law.
+> **One command, zero infrastructure, and an ingest pipeline you can audit.**
+> Most log tools show you events. This one proves none were lost and tells you which attack stage they belong to.
 
-## 🛰️ Why this project?
+| 🚀 Differentiator | What it means in this repo |
+| --- | --- |
+| 🧮 **Zero-loss ingest, enforced** | Every ingest reports `received == stored + duplicates + failed`. Every HIGH or CRITICAL stored event is linked to an alert. `GET /api/ingest/stats` shows the counters, and tests assert the rule. |
+| 🛡️ **ATT&CK and kill chain on everything** | Logs, alerts, threats, TTP and IOC pages show tactic, technique and kill-chain badges. All 14 ATT&CK tactics and 7 kill-chain stages are covered. |
+| 🔌 **Multi-SIEM in, one schema out** | Normalizers for Wazuh, QRadar, Elastic and Sentinel, plus CEF, LEEF, generic JSON and `auto` detection. Unrecognised records are kept as generic JSON, never dropped. |
+| 🔗 **Incident correlation** | Six built-in rules turn scattered events into incidents: account compromise, kill chain, lateral movement, exfiltration, persistence and DDoS. |
+| 📦 **Huge rule base, no setup** | 128 ATT&CK-tagged enterprise rules and 13 playbook packs (9,588 playbook entries) plus 50 runbooks ship in `data/`. |
+| 🧷 **Safe re-reads** | The watcher tails each file by byte offset (stored in `ingest_offsets`), so restarts and file edits never re-ingest old lines. |
+| 🎨 **Four themes** | Light, Dark, Night and Neon (five accents). Charts, tables and alerts re-skin instantly and the choice is remembered. |
+| 🔒 **Secure by default** | Binds to `127.0.0.1`, random one-time admin password, CSRF on every write, login throttling, security headers. |
 
-Security logs are noisy. **CYBER // LOG ANALYZER** helps analysts find the signal:
+<img src="https://capsule-render.vercel.app/api?type=rect&color=gradient&customColorList=0,2,2,5,30&height=3&section=header" width="100%" alt="" />
 
-- Detects suspicious authentication, privilege escalation, exploitation, reconnaissance, malware, and exfiltration activity.
-- Maps detections to structured playbooks and MITRE ATT&CK behaviors.
-- Supports Windows, Linux, macOS, Apache, Nginx, IIS, DNS, proxy, Fortinet, syslog, and OSFC-style telemetry.
-- Web-only: everything runs in the browser UI served by the Flask app (no desktop/GUI components).
-- Ingests **Wazuh, IBM QRadar, Elastic (ELK/ECS) and Microsoft Sentinel** events natively, over an authenticated HTTP API or as files.
-- Tags every event, alert and IOC with a **MITRE ATT&CK tactic, technique ID and Lockheed Martin Kill Chain stage**.
-- Generates analyst-friendly CSV, HTML, and PDF reports.
-- Tails configured directories byte-by-byte for near-real-time analysis with no dropped or double-counted lines.
+## 🔄 How It Works
 
-## 🔥 Feature matrix
-
-| Capability | What you get |
-|---|---|
-| **Multi-platform ingestion** | Analyze logs from operating systems, web servers, network devices, DNS, and security appliances. |
-| **Playbook detection engine** | JSON-driven rules and response guidance for repeatable investigations. |
-| **ATT&CK context** | Connect suspicious activity to tactics, techniques, and investigation steps. |
-| **Interactive dashboard** | Explore trends, event details, detections, and reports in a local web interface. |
-| **Forensic reporting** | Export findings for analysts, responders, and stakeholders. |
-| **Portable operation** | Run locally with a Python environment and no external database service. |
-
-## 🧰 Requirements
-
-- Python **3.10 or newer**
-- `pip`
-- Windows, Linux, or macOS
-- Recommended: a virtual environment
-
-## 🚀 Quick start
-
-### 1. Clone the repository
-
-```bash
-git clone https://github.com/Abhijeetavhad1802/Log-Analysis.git
-cd Log-Analysis
+```mermaid
+flowchart LR
+    A["📁 Watched folder<br/>(watchdog, byte-offset tail)"] --> N
+    B["⬆️ Web upload<br/>(staged, then deleted)"] --> N
+    C["🔌 SIEM push API<br/>/api/ingest/&lt;format&gt;"] --> N
+    N["🧹 Parse + normalize<br/>syslog, Windows, Apache, JSON,<br/>CSV, OCSF, CEF, LEEF, SIEM"] --> D
+    D["🎯 Detect<br/>playbooks, custom rules,<br/>IOC + TTP matching"] --> T
+    T["🏷️ Tag<br/>ATT&amp;CK tactic, technique,<br/>kill-chain stage"] --> DB[("🗄️ SQLite")]
+    DB --> K["🔗 Correlate<br/>6 incident rules"]
+    DB --> UI["📊 Dashboard, alerts,<br/>threats, analytics"]
+    K --> UI
+    UI --> R["📄 PDF + exports"]
 ```
 
-### 2. Create and activate a virtual environment
+<img src="https://capsule-render.vercel.app/api?type=rect&color=gradient&customColorList=0,2,2,5,30&height=3&section=header" width="100%" alt="" />
 
-**Windows PowerShell**
+## ✨ Features Present
 
-```powershell
+| Area | Feature |
+| --- | --- |
+| 📥 **Ingest** | 📂 Multi-file upload · 👀 Directory watcher (`.log .txt .json .ndjson .jsonl .csv`) · 🔌 Push API with `X-API-Key` or Bearer auth · ♻️ Idempotent, duplicates skipped · 🧱 One bad record never aborts a file |
+| 🧹 **Parsing** | Syslog, Windows, Apache, JSON, CSV, OCSF, OCFS and a generic fallback · Wazuh, QRadar, Elastic, Sentinel, CEF and LEEF normalizers |
+| 🎯 **Detection** | Playbook rule packs for Apache, DNS, Fortinet, IIS, Linux, macOS, Nginx, OSFC, proxy, syslog, Windows and enterprise · Custom rules page with a rule tester · IOC detection · TTP detection with one-click rule creation · Threat intel feed lookup · Threat hunting |
+| 🔗 **Correlation** | Incidents with status tracking and detail pages · Tunable windows and thresholds through env vars |
+| 🧭 **ATT&CK** | 14 tactics, techniques map and 7 kill-chain stages shown as badges |
+| 🚨 **Alerts** | Grouped per batch by technique and severity · Linked to source events · Resolve, mark all read, delete |
+| 📊 **Dashboards** | Dashboard, Logs (search and filter), Threats (live feed and timeline), Analytics, Reports · In-place live refresh · Responsive, mobile drawer |
+| 📘 **Playbooks** | Playbook selector, runbooks, edit and save playbooks, active playbook packages |
+| 📄 **Reports** | PDF threat report · Log and threat export · Full report export |
+| 🔐 **Security** | PBKDF2 hashes · CSRF · CSP, X-Frame-Options, nosniff and Referrer-Policy headers · Login rate limit · Parameterized SQL · HttpOnly and SameSite cookies |
+| 🧑‍💼 **Admin** | Users, settings and database admin APIs · Change password · Optional self-registration |
+| 🩺 **Ops** | `/healthz` · Ingest stats endpoint · Retention window · 26 unit tests |
+
+<img src="https://capsule-render.vercel.app/api?type=rect&color=gradient&customColorList=0,2,2,5,30&height=3&section=header" width="100%" alt="" />
+
+## 🚀 How to Set Up
+
+### ✅ Prerequisites
+
+- Python **3.10+** and `pip`
+- Internet access on first run (pip installs, plus CDN assets for the UI)
+
+### ⚡ Quick start
+
+```bash
+git clone <your-repo-url>
+cd Log-Analysis-main
+
+# optional but recommended
 python -m venv .venv
-.\.venv\Scripts\Activate.ps1
-```
+# Windows:  .venv\Scripts\activate
+# Linux/Mac: source .venv/bin/activate
 
-**Windows Command Prompt**
-
-```bat
-python -m venv .venv
-.venv\Scripts\activate
-```
-
-**Linux/macOS**
-
-```bash
-python3 -m venv .venv
-source .venv/bin/activate
-```
-
-### 3. Launch the analyzer
-
-```bash
 python Log_Analyzer.py
 ```
 
-On first start, any missing Python packages (flask, werkzeug, plotly, watchdog, reportlab) are installed automatically with **pip**. `python run_portable.py` is an equivalent thin wrapper for packaged copies.
+On first start the app installs any missing package from this list: `flask`, `werkzeug`, `plotly`,
+`watchdog`, `reportlab`. To install them yourself: `pip install flask werkzeug plotly watchdog reportlab`.
 
-Open **http://127.0.0.1:5000** in your browser (the default bind address is loopback; set `HOST=0.0.0.0` to expose it deliberately).
+Then open **http://127.0.0.1:5000** and sign in as `admin`.
 
-### First login
+> [!TIP]
+> If you do not set `ADMIN_PASSWORD`, a **random one-time password is printed in the console at first start**. 👀 Copy it from there.
 
-Set `ADMIN_USERNAME` / `ADMIN_PASSWORD` (see `.env.example`) before the first start. If `ADMIN_PASSWORD` is not set, a random one-time password is generated, printed once in the console and the account is forced to change it on first login. No credentials are hard-coded.
+<details>
+<summary><b>⚙️ Configuration (environment variables / <code>.env</code>)</b></summary>
 
-## 🔌 SIEM integration
+<br/>
 
-Push events from your SIEM to the analyzer. Set `INGEST_API_KEYS` (comma-separated) and send the key as `X-API-Key` or `Authorization: Bearer`:
+Copy `.env.example` to `.env`. Real environment variables always win over the file.
 
 ```bash
-curl -X POST http://127.0.0.1:5000/api/ingest/wazuh -H "X-API-Key: $KEY" -H "Content-Type: application/json" --data @alerts.json
+cp .env.example .env      # Windows: copy .env.example .env
 ```
 
-Supported formats: `wazuh`, `qradar` (JSON / LEEF / CEF), `elk` (ECS and Kibana alerts), `sentinel` (SecurityAlert / SecurityEvent), plus `auto`, `leef`, `cef`, `json`. Re-delivery is idempotent (unique on source + external id). `GET /api/ingest/stats` reports counters and an alert-integrity check (every HIGH/CRITICAL event is linked to an alert).
+| Group | Variables (default) |
+| --- | --- |
+| Network | `HOST` (127.0.0.1), `PORT` (5000), `DEBUG` (0), `FORCE_HTTPS` (0) |
+| Storage | `DB_PATH` (logs.db), `UPLOAD_STAGING_DIR` (uploads), `WATCH_DIRS` (watch), `REPORT_DIR` (reports), `SECRET_KEY_FILE`, `FLASK_SECRET_KEY`, `THREAT_INTEL_FEED` |
+| Auth | `ADMIN_USERNAME` (admin), `ADMIN_PASSWORD` (random if unset), `ADMIN_EMAIL`, `SESSION_HOURS` (8), `LOGIN_MAX_ATTEMPTS` (5), `LOGIN_WINDOW_SECONDS` (300) |
+| Ingest | `INGEST_API_KEYS` (empty means push API disabled), `INGEST_BATCH_SIZE` (5000), `INGEST_MAX_BODY_MB` (50), `MAX_UPLOAD_MB` (100) |
+| Watcher | `WATCH_POLL_SECONDS` (2), `WATCH_PARTIAL_FLUSH_SECONDS` (5), `WATCH_EXTENSIONS` |
+| Detection | `DDOS_THRESHOLD_PER_MIN` (200), `LARGE_TRANSFER_MB` (100), `AFTER_HOURS_START` (22), `AFTER_HOURS_END` (5), `HIGH_PORT_THRESHOLD` (49152) |
+| Correlation | `CORR_WINDOW_*` (minutes), `CORR_DDOS_EVENTS`, `CORR_BRUTEFORCE_FAILURES` |
+| Analytics | `IOC_LOOKBACK_DAYS` (7), `RETENTION_DAYS` (30), `APP_NAME` |
 
-## 🎯 ATT&CK and Kill Chain coverage
-
-All 14 ATT&CK Enterprise tactics are covered by the enterprise rule pack (`data/playbooks/playbooks_enterprise.json`, 128 rules, each with explicit technique IDs and self-test samples). Tactics map to Kill Chain phases in `core/mitre.py`. See [`docs/MITRE_KILLCHAIN.md`](docs/MITRE_KILLCHAIN.md).
-
-## 🧪 Tests
+Example `.env` for a LAN deployment behind TLS:
 
 ```bash
+HOST=0.0.0.0
+PORT=8443
+FORCE_HTTPS=1
+ADMIN_PASSWORD=choose-a-long-passphrase
+INGEST_API_KEYS=key-one,key-two
+```
+
+</details>
+
+<details>
+<summary><b>🔌 Push logs from a SIEM</b></summary>
+
+<br/>
+
+Set `INGEST_API_KEYS`, restart, then send events with the key as `X-API-Key` or `Authorization: Bearer`.
+Supported formats: `wazuh`, `qradar`, `elk`, `sentinel`, `leef`, `cef`, `json`, `auto`.
+
+```bash
+curl -X POST http://127.0.0.1:5000/api/ingest/auto \
+  -H "X-API-Key: key-one" \
+  -H "Content-Type: application/json" \
+  --data @events.json
+```
+
+Check the counters:
+
+```bash
+curl -H "X-API-Key: key-one" http://127.0.0.1:5000/api/ingest/stats
+```
+
+</details>
+
+<details>
+<summary><b>📂 Watch a folder in real time</b></summary>
+
+<br/>
+
+Drop `.log`, `.txt`, `.json`, `.ndjson`, `.jsonl` or `.csv` files into `watch/` (or any folder in `WATCH_DIRS`).
+Appended lines are ingested within a few seconds, and each file is tailed by offset so nothing is read twice.
+Browser uploads use a separate staging folder that is never watched.
+
+</details>
+
+### 🧪 Verify it works
+
+```bash
+# 1. Unit tests (expect: Ran 26 tests ... OK)
 python -m unittest discover -s tests
+
+# 2. Health check (app must be running, no login needed)
+curl http://127.0.0.1:5000/healthz
+# -> {"status":"ok","database":"ok","watcher":"ok"}
 ```
 
-## ⚙️ Configuration
+1. Sign in, open **Upload Logs** and upload any `.log` file.
+2. Open **Dashboard**: the totals and charts should update.
+3. Open **Alerts** and **Threats** to see tactic and technique badges.
+4. Open **Settings → Appearance** and try a theme. 🎨
 
-All runtime configuration comes from environment variables or a `.env` file (environment wins). Every variable is documented in [`.env.example`](.env.example): host/port, database path, watch directories, upload size limits, detection thresholds, correlation windows, IOC look-back, retention, session and login-throttle settings, ingest API keys. Nothing is hard-coded.
+<details>
+<summary><b>🗺️ Project map</b></summary>
 
-## 🗂️ Project map
+<br/>
 
 ```text
-├── Log_Analyzer.py             # Main entry point: Flask app, routes, wiring
-├── core/                       # Logic and data layer
-│   ├── models.py               #   LogEntry, CustomRule, ThreatSignature, Incident
-│   ├── database.py             #   SQLite layer + built-in MITRE signatures
-│   ├── parsers.py              #   Multi-format log parsing
-│   ├── detection.py            #   Signature / heuristic / playbook detection
-│   ├── correlation.py          #   Multi-stage incident correlation engine
-│   ├── threat_intel.py         #   IP classification + IOC feed enrichment
-│   ├── manager.py              #   Statistics, reports, correlation orchestration
-│   ├── config.py               #   Environment-driven settings (no hard-coded values)
-│   ├── mitre.py                #   ATT&CK tactics/techniques + Kill Chain mapping
-│   ├── siem.py                 #   Wazuh / QRadar / ELK / Sentinel normalizers
-│   ├── ingest.py               #   Batch ingest pipeline + integrity report
-│   ├── watcher.py              #   Offset-tracking tail watcher
-│   ├── playbook_store.py       #   Shared in-memory playbooks/runbooks
-│   └── paths.py                #   Data-file path resolution
-├── web/                        # Presentation layer
-│   └── templates.py            #   All HTML templates
-├── data/
-│   ├── playbooks/              #   playbooks_*.json (incl. playbooks_enterprise.json), runbooks.json
-│   └── mitre/                  #   Technique catalog + rule→technique map
-├── docs/                       # Architecture, security, ATT&CK/Kill Chain, audit report
-├── tests/                      # Unit tests (SIH normalizers, ingest pipeline, watcher)
-├── run_portable.py             # Thin wrapper around Log_Analyzer.main()
-├── .env.example                # Every configuration variable, documented
-├── watch/                      # Default directory tailed for new log data
-├── uploads/                    # Transient staging for browser uploads
-├── reports/                    # Generated reports
-└── logs.db                     # Local SQLite database (created at runtime, git-ignored)
+Log_Analyzer.py     entry point (also: python run_portable.py)
+core/               config, database, ingest, parsers, detection, siem,
+                    correlation, mitre, threat_intel, watcher, manager (routes)
+web/templates.py    every page as a Jinja string, plus the theme engine
+data/playbooks/     rule packs and runbooks (JSON)
+data/mitre/         technique and rule-to-technique maps
+docs/               architecture, audit, security, UI design system
+tests/              unit tests
+watch/ uploads/ reports/   runtime folders (git-ignored contents)
 ```
 
-## 🛡️ Responsible use
+</details>
 
-Use this software only on systems and logs you are authorized to inspect. Treat uploaded logs and generated reports as potentially sensitive: they may contain usernames, IP addresses, hostnames, and security events.
-
-## 🌌 Project status
-
-This is an actively evolving security analytics project. Contributions, issue reports, detection improvements, and platform-specific playbook ideas are welcome.
+> [!WARNING]
+> The app runs on Flask's built-in server. For production, put it behind a WSGI server and TLS and set `FORCE_HTTPS=1`.
+> The UI loads its libraries from public CDNs, so a fully air-gapped network needs those assets vendored first.
+> Use only for authorized, defensive security monitoring.
 
 <div align="center">
 
-### **See the signal. Hunt the threat. Secure the system.**
+**Made for analysts who would rather hunt threats than grep logs.** 🕵️‍♂️☕
+
+<img src="https://capsule-render.vercel.app/api?type=waving&color=0:19ff8c,50:2563eb,100:0f172a&height=110&section=footer" alt="footer wave" />
 
 </div>
