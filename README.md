@@ -23,7 +23,7 @@
 <img src="https://capsule-render.vercel.app/api?type=rect&color=gradient&customColorList=0,2,2,5,30&height=3&section=header" width="100%" alt="" />
 
 ## 📖 About the Project
-[![Dashboard](https://img.shields.io/badge/Live%20Dashboard-Open%20App-00C853?style=for-the-badge&logo=githubpages&logoColor=white)](https://abhijitavhad1802.github.io/<repo-name>/)
+[![Dashboard](https://img.shields.io/badge/Live%20Dashboard-Open%20App-00C853?style=for-the-badge&logo=githubpages&logoColor=white)](https://abhijitavhad1802.github.io/Log-Analysis/)
 
 **Log Analyzer** is a self-hosted web platform that turns raw security logs into scored alerts and
 correlated incidents, each tagged with **MITRE ATT&CK** tactics, techniques and **Cyber Kill Chain** stages.
