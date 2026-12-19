@@ -29,9 +29,11 @@ Security logs are noisy. **CYBER // LOG ANALYZER** helps analysts find the signa
 - Detects suspicious authentication, privilege escalation, exploitation, reconnaissance, malware, and exfiltration activity.
 - Maps detections to structured playbooks and MITRE ATT&CK behaviors.
 - Supports Windows, Linux, macOS, Apache, Nginx, IIS, DNS, proxy, Fortinet, syslog, and OSFC-style telemetry.
-- Provides browser-based analysis plus a desktop launcher for local workflows.
+- Web-only: everything runs in the browser UI served by the Flask app (no desktop/GUI components).
+- Ingests **Wazuh, IBM QRadar, Elastic (ELK/ECS) and Microsoft Sentinel** events natively, over an authenticated HTTP API or as files.
+- Tags every event, alert and IOC with a **MITRE ATT&CK tactic, technique ID and Lockheed Martin Kill Chain stage**.
 - Generates analyst-friendly CSV, HTML, and PDF reports.
-- Watches configured upload directories for near-real-time analysis.
+- Tails configured directories byte-by-byte for near-real-time analysis with no dropped or double-counted lines.
 
 ## 🔥 Feature matrix
 
@@ -83,64 +85,76 @@ python3 -m venv .venv
 source .venv/bin/activate
 ```
 
-### 3. Install dependencies
+### 3. Launch the analyzer
 
 ```bash
-python -m pip install --upgrade pip
-python -m pip install flask werkzeug plotly watchdog reportlab
-```
-
-### 4. Launch the analyzer
-
-```bash
-python run_portable.py
-```
-
-Alternative entry points:
-
-```bash
-python Launcher.py
 python Log_Analyzer.py
 ```
 
-Open **http://localhost:5000** in your browser.
+On first start, any missing Python packages (flask, werkzeug, plotly, watchdog, reportlab) are installed automatically with **pip**. `python run_portable.py` is an equivalent thin wrapper for packaged copies.
 
-## 🧪 Try it with the included data
+Open **http://127.0.0.1:5000** in your browser (the default bind address is loopback; set `HOST=0.0.0.0` to expose it deliberately).
 
-The repository includes sample telemetry and platform-specific playbooks. Use the dashboard to upload:
+### First login
 
-- `sample_ocfs.log`
-- `uploads/test_apache.log`
-- `uploads/test_linux.log`
-- `uploads/test_windows.log`
+Set `ADMIN_USERNAME` / `ADMIN_PASSWORD` (see `.env.example`) before the first start. If `ADMIN_PASSWORD` is not set, a random one-time password is generated, printed once in the console and the account is forced to change it on first login. No credentials are hard-coded.
 
-Generated reports are written to `reports/` according to `config.json`.
+## 🔌 SIEM integration
+
+Push events from your SIEM to the analyzer. Set `INGEST_API_KEYS` (comma-separated) and send the key as `X-API-Key` or `Authorization: Bearer`:
+
+```bash
+curl -X POST http://127.0.0.1:5000/api/ingest/wazuh -H "X-API-Key: $KEY" -H "Content-Type: application/json" --data @alerts.json
+```
+
+Supported formats: `wazuh`, `qradar` (JSON / LEEF / CEF), `elk` (ECS and Kibana alerts), `sentinel` (SecurityAlert / SecurityEvent), plus `auto`, `leef`, `cef`, `json`. Re-delivery is idempotent (unique on source + external id). `GET /api/ingest/stats` reports counters and an alert-integrity check (every HIGH/CRITICAL event is linked to an alert).
+
+## 🎯 ATT&CK and Kill Chain coverage
+
+All 14 ATT&CK Enterprise tactics are covered by the enterprise rule pack (`data/playbooks/playbooks_enterprise.json`, 128 rules, each with explicit technique IDs and self-test samples). Tactics map to Kill Chain phases in `core/mitre.py`. See [`docs/MITRE_KILLCHAIN.md`](docs/MITRE_KILLCHAIN.md).
+
+## 🧪 Tests
+
+```bash
+python -m unittest discover -s tests
+```
 
 ## ⚙️ Configuration
 
-Edit [`config.json`](config.json) to change:
-
-- Watched upload directories
-- Real-time analysis settings
-- Batch size and analysis interval
-- Report format and output directory
-- Web host and port
-
-The default web address is `http://localhost:5000`.
+All runtime configuration comes from environment variables or a `.env` file (environment wins). Every variable is documented in [`.env.example`](.env.example): host/port, database path, watch directories, upload size limits, detection thresholds, correlation windows, IOC look-back, retention, session and login-throttle settings, ingest API keys. Nothing is hard-coded.
 
 ## 🗂️ Project map
 
 ```text
-├── Log_Analyzer.py             # Main web application and analysis engine
-├── LogCollector_GUI.py         # Desktop collection interface
-├── Launcher.py                 # Desktop launcher
-├── run_portable.py             # Portable startup entry point
-├── config.json                 # Runtime configuration
-├── playbooks*.json             # Detection playbooks by platform/source
-├── runbooks.json               # Response and investigation guidance
-├── uploads/                    # Sample and incoming log files
+├── Log_Analyzer.py             # Main entry point: Flask app, routes, wiring
+├── core/                       # Logic and data layer
+│   ├── models.py               #   LogEntry, CustomRule, ThreatSignature, Incident
+│   ├── database.py             #   SQLite layer + built-in MITRE signatures
+│   ├── parsers.py              #   Multi-format log parsing
+│   ├── detection.py            #   Signature / heuristic / playbook detection
+│   ├── correlation.py          #   Multi-stage incident correlation engine
+│   ├── threat_intel.py         #   IP classification + IOC feed enrichment
+│   ├── manager.py              #   Statistics, reports, correlation orchestration
+│   ├── config.py               #   Environment-driven settings (no hard-coded values)
+│   ├── mitre.py                #   ATT&CK tactics/techniques + Kill Chain mapping
+│   ├── siem.py                 #   Wazuh / QRadar / ELK / Sentinel normalizers
+│   ├── ingest.py               #   Batch ingest pipeline + integrity report
+│   ├── watcher.py              #   Offset-tracking tail watcher
+│   ├── playbook_store.py       #   Shared in-memory playbooks/runbooks
+│   └── paths.py                #   Data-file path resolution
+├── web/                        # Presentation layer
+│   └── templates.py            #   All HTML templates
+├── data/
+│   ├── playbooks/              #   playbooks_*.json (incl. playbooks_enterprise.json), runbooks.json
+│   └── mitre/                  #   Technique catalog + rule→technique map
+├── docs/                       # Architecture, security, ATT&CK/Kill Chain, audit report
+├── tests/                      # Unit tests (SIH normalizers, ingest pipeline, watcher)
+├── run_portable.py             # Thin wrapper around Log_Analyzer.main()
+├── .env.example                # Every configuration variable, documented
+├── watch/                      # Default directory tailed for new log data
+├── uploads/                    # Transient staging for browser uploads
 ├── reports/                    # Generated reports
-└── logs.db                     # Local application database
+└── logs.db                     # Local SQLite database (created at runtime, git-ignored)
 ```
 
 ## 🛡️ Responsible use

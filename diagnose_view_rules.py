@@ -35,8 +35,8 @@ print(f"  ACTIVE_PLAYBOOK_TYPES: {env_multi or 'NOT SET'}")
 print(f"  ACTIVE_PLAYBOOK_TYPE: {env_single or 'NOT SET'}")
 
 # Check playbook files
-print(f"\nPlaybook files in current directory:")
-playbook_files = list(Path('.').glob('playbooks_*.json'))
+print(f"\nPlaybook files (data/playbooks/ or project root):")
+playbook_files = list(Path('data/playbooks').glob('playbooks_*.json')) or list(Path('.').glob('playbooks_*.json'))
 print(f"  Found {len(playbook_files)} playbook files")
 for f in sorted(playbook_files):
     print(f"    - {f.name}")

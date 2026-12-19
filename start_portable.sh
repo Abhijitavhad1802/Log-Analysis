@@ -26,10 +26,6 @@ echo "Installing dependencies..."
 python -m pip install --upgrade pip --quiet 2>/dev/null || true
 python -m pip install flask werkzeug plotly watchdog reportlab --quiet 2>/dev/null
 
-# Optional: Install optional dependencies
-echo "Checking for optional dependencies..."
-python -m pip install pywin32 --quiet 2>/dev/null || true
-
 # Set up environment (will be replaced during package generation)
 export ACTIVE_PLAYBOOK_TYPES="${ACTIVE_PLAYBOOK_TYPES:-all}"
 
@@ -39,7 +35,7 @@ echo "=========================================="
 echo "Log Analyzer - Portable Edition"
 echo "=========================================="
 echo "Active Playbooks: $ACTIVE_PLAYBOOK_TYPES"
-echo "Web UI: http://localhost:5000"
+echo "Web UI: http://${HOST:-127.0.0.1}:${PORT:-5000}"
 echo ""
 echo "Starting application..."
 echo "Press Ctrl+C to stop"
