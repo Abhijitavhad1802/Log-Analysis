@@ -240,13 +240,6 @@ tests/              unit tests
 watch/ uploads/ reports/   runtime folders (git-ignored contents)
 ```
 
-</details>
-
-> [!WARNING]
-> The app runs on Flask's built-in server. For production, put it behind a WSGI server and TLS and set `FORCE_HTTPS=1`.
-> The UI loads its libraries from public CDNs, so a fully air-gapped network needs those assets vendored first.
-> Use only for authorized, defensive security monitoring.
-
 <div align="center">
 
 **Made for analysts who would rather hunt threats than grep logs.** 🕵️‍♂️☕
