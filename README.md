@@ -23,6 +23,7 @@
 <img src="https://capsule-render.vercel.app/api?type=rect&color=gradient&customColorList=0,2,2,5,30&height=3&section=header" width="100%" alt="" />
 
 ## 📖 About the Project
+[![Dashboard](https://img.shields.io/badge/Live%20Dashboard-Open%20App-00C853?style=for-the-badge&logo=githubpages&logoColor=white)](https://abhijitavhad1802.github.io/<repo-name>/)
 
 **Log Analyzer** is a self-hosted web platform that turns raw security logs into scored alerts and
 correlated incidents, each tagged with **MITRE ATT&CK** tactics, techniques and **Cyber Kill Chain** stages.
@@ -201,7 +202,7 @@ curl -H "X-API-Key: key-one" http://127.0.0.1:5000/api/ingest/stats
 
 <br/>
 
-Drop `.log`, `.txt`, `.json`, `.ndjson`, `.jsonl` or `.csv` files into `watch/` (or any folder in `WATCH_DIRS`).
+Drop `.log`, `.txt`, `.json`, `.ndjson`, `.jsonl,`, or `.csv` files into `watch/` (or any folder in `WATCH_DIRS`).
 Appended lines are ingested within a few seconds, and each file is tailed by offset so nothing is read twice.
 Browser uploads use a separate staging folder that is never watched.
 
@@ -215,10 +216,13 @@ python -m unittest discover -s tests
 
 # 2. Health check (app must be running, no login needed)
 curl http://127.0.0.1:5000/healthz
-# -> {"status":"ok","database":"ok","watcher":"ok"}
-```
+# -> {"status": "ok", "database": "ok", "watcher": "ok"}
 
-1. Sign in, open **Upload Logs** and upload any `.log` file.
+{% raw %}
+...your existing text or code containing {% block ... %} ... {% endblock %}...
+{% endraw %}
+
+1. Sign in, open **Upload Logs**, and upload any `.log` file.
 2. Open **Dashboard**: the totals and charts should update.
 3. Open **Alerts** and **Threats** to see tactic and technique badges.
 4. Open **Settings → Appearance** and try a theme. 🎨
