@@ -1,6 +1,6 @@
 <div align="center">
 
-<img src="https://capsule-render.vercel.app/api?type=waving&color=0:0f172a,50:2563eb,100:19ff8c&height=210&section=header&text=Log%20Analyzer&fontSize=64&fontColor=ffffff&animation=fadeIn&fontAlignY=38&desc=Raw%20logs%20in.%20ATT%26CK-mapped%20incidents%20out.&descAlignY=60&descSize=20" alt="Log Analyzer banner" />
+# ⚡ CYBER // LOG ANALYZER ⚡
 
 <a href="https://git.io/typing-svg"><img src="https://readme-typing-svg.demolab.com?font=JetBrains+Mono&weight=600&size=20&pause=1200&color=19FF8C&center=true&vCenter=true&width=720&lines=Self-hosted+SOC%2FSIEM+in+one+Python+command;Wazuh+%7C+QRadar+%7C+Elastic+%7C+Sentinel+ingest;128+ATT%26CK-tagged+rules+%2B+kill-chain+correlation;Four+themes.+Zero+build+step.+Zero+alert+loss." alt="Typing animation" /></a>
 
